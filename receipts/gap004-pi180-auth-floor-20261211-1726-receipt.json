@@ -1,0 +1,116 @@
+{
+  "schemaVersion": "1.0.0",
+  "runId": "gap004-pi180-auth-floor-20261211-1726",
+  "taskId": "gap004-auth-floor",
+  "decisionsCount": 1,
+  "duplicateDecisionsIgnored": 0,
+  "duplicateUsageEventsIgnored": 0,
+  "modelMix": [
+    {
+      "provider": "synth-provider-alpha",
+      "model": "synth-alpha-strong",
+      "decisionCount": 1,
+      "completedCallCount": 0,
+      "effortsUsed": [
+        "high"
+      ]
+    }
+  ],
+  "completedCalls": {
+    "status": "unavailable",
+    "observedCompletedCount": 0,
+    "recordedUsageEventsCount": 0,
+    "decisionsWithoutUsageEvent": []
+  },
+  "actualTokenUsage": {
+    "inputTokens": {
+      "status": "unavailable",
+      "value": null,
+      "reportedCallsCount": 0,
+      "missingCallsCount": 0
+    },
+    "cachedInputTokens": {
+      "status": "unavailable",
+      "value": null,
+      "reportedCallsCount": 0,
+      "missingCallsCount": 0
+    },
+    "uncachedInputTokens": {
+      "status": "unavailable",
+      "value": null,
+      "reportedCallsCount": 0,
+      "missingCallsCount": 0
+    },
+    "cacheWriteTokens": {
+      "status": "unavailable",
+      "value": null,
+      "reportedCallsCount": 0,
+      "missingCallsCount": 0
+    },
+    "outputTokens": {
+      "status": "unavailable",
+      "value": null,
+      "reportedCallsCount": 0,
+      "missingCallsCount": 0
+    },
+    "reasoningTokens": {
+      "status": "unavailable",
+      "value": null,
+      "reportedCallsCount": 0,
+      "missingCallsCount": 0
+    }
+  },
+  "providerReportedCost": {
+    "status": "unavailable",
+    "totalUsd": null,
+    "knownPartialTotalUsd": null,
+    "reportedCallsCount": 0,
+    "missingCallsCount": 0,
+    "verifiedCallsCount": 0,
+    "unverifiedCallsCount": 0,
+    "usageSources": []
+  },
+  "cacheHitRate": {
+    "status": "unknown",
+    "rate": null,
+    "percentage": null,
+    "cachedInputTokens": null,
+    "totalInputTokens": null,
+    "reason": "No recorded provider actual_usage events exist."
+  },
+  "unavailableOrFailedUsageRecords": [
+    {
+      "usageEventId": "gap004-pi180-auth-floor-20261211-1726-use-0001",
+      "decisionId": "gap004-pi180-auth-floor-20261211-1726-dec-0001",
+      "status": "unavailable",
+      "callOutcome": "unavailable",
+      "reason": "Physical model 'synth-provider-alpha/synth-alpha-strong' is not registered in Pi ModelRegistry."
+    }
+  ],
+  "switches": {
+    "modelSwitchesCount": 1,
+    "providerSwitchesCount": 1,
+    "effortChangesCount": 0
+  },
+  "routingDisabledSummary": {
+    "disabledDecisionCount": 0,
+    "disabledDecisionIds": [],
+    "controlEventsCount": 0
+  },
+  "configAEstimate": {
+    "status": "unknown",
+    "isEstimate": true,
+    "isActualBilledUsage": false,
+    "label": "ESTIMATE UNAVAILABLE — Config A pinned model not configured",
+    "definition": "Config A: Strongest model in pool pinned at default reasoning effort (Standalone PDF pp. 6, 18–19; POLICY.md §3)",
+    "modelId": null,
+    "provider": null,
+    "defaultEffort": null,
+    "estimatedTotalCostUsd": null,
+    "deltaVsActualUsd": null,
+    "missingInformation": [
+      "configAConfig.modelId"
+    ],
+    "reason": "Config A baseline model is not yet configured."
+  }
+}

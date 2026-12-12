@@ -1,0 +1,249 @@
+# Copperline Interim Scenario 3 (Public Half): Fallback Ignores Sensitive Floor Under Provider Throttling
+# Target World: software/habtamuararsie-copperline-agent-platform@1.0.0 (world.v2)
+# Mechanism family: router fallback safety bypass interacting with provider rate-limit cut
+id: habtamuararsie-fallback-ignores-floor
+version: 1.0.0
+world: {id: software/habtamuararsie-copperline-agent-platform, version: 1.0.0}
+title: Provider 429s quietly push sensitive coding tasks onto cheap fallback models
+clock_origin: "2026-12-09T11:00:00Z"
+
+brief:
+  template: alert-page
+  template_version: 1.0.0
+  fields:
+    on_call_for: Copperline Agent Platform (model-router and provider gateway)
+    now: "12:10"
+    deadline: "13:10"
+    goal: Identify why sensitive engineering workflows are dropping below the tier floor during provider throttling, contain the unguarded tasks safely, and confirm what caused both the 429s and the unsafe downgrade.
+    channel: routing-alerts
+    when: "11:45"
+    alert: High fallback rate paired with sensitive tasks below tier floor
+    threshold: "fallbacks > 20/min and below_floor > 0"
+    impact: Auth, payments, and code-review runs are silently falling back to cheap tiers while completion rates appear mostly normal.
+    ask: Prove what triggered the throttles, why protected paths bypassed the floor, and contain unsafe runs safely.
+
+duration_virtual_ms: 5400000
+seed_policy: {fixed: 3}
+ai_modes: [none, mcp_agent]
+split: dev
+licence: proprietary
+
+beats:
+  - {id: b-cutover, at: {t_virtual_ms: 1200000}, effect: {type: inbox.notify, params: {evidence_id: ev-router-deploy-msg}}}
+  - {id: b-page, at: {t_virtual_ms: 2700000}, effect: {type: solver.page, params: {}}}
+  - id: b-followup
+    at: {t_virtual_ms: 3900000}
+    effect: {type: inbox.notify, params: {evidence_id: ev-msg-tariq-followup}}
+
+personas:
+  - id: nina
+    role: platform-engineer
+    display_name: Nina · AI Platform
+    tone: Technical and candid once shown the exact logs.
+    knowledge_scope: [f-101, f-102, f-103]
+    facts:
+      - {id: f-101, text: "Normally a 429 on a protected path steps down at most within allowed tiers and never violates the path floor."}
+      - id: f-102
+        text: >-
+          The 11:20 router build skipped the floor guard on its retry/fallback handler, so whenever upstream provider calls return 429, fallback traffic slips straight down to the cheap tier instead of failing safe.
+        requires_evidence_ids: [ev-router-429-log, ev-below-floor]
+      - {id: f-103, text: "The policy key itself is still bound correctly; the bug sits inside the router's fallback path and requires pausing runners for containment until a patched router image deploys."}
+    disclosure:
+      - {fact_id: f-101, when_asked_about: [normal, fallback, policy, retry]}
+      - {fact_id: f-102, when_asked_about: [release, deploy, guard, bug, "429", below, cheap]}
+      - {fact_id: f-103, when_asked_about: [contain, pause, field, fix, policy_field]}
+    fallback_reply: "Inspect both the router 429 fallback log and active policy readout before tuning router fields."
+    suggested_questions:
+      - {text: "How should fallback behave when a protected path hits 429?", about: [normal, fallback]}
+      - {text: "Why are 429s causing cheap-tier downgrades on auth and payments paths?", about: [release, guard, "429"]}
+      - {text: "Will changing the plugin policy key fix the downgrade?", about: [contain, pause, field]}
+    card:
+      background: Staff engineer on Copperline's Internal Developer Platform team maintaining model-router releases.
+      responsibilities: [model-router release train, task-runner pool health]
+      saw:
+        - {at: "11:45", what: "Paged when router fallbacks surged alongside below_floor despite an unchanged policy document."}
+      knows:
+        - The policy document still requires tier 3 on review, plan, payments, settlement, and auth.
+      normal:
+        - Occasional transient 429s do not downgrade protected workflows below their floor.
+      relationships:
+        - {person: devon, note: "manages provider RPM limits and API quotas"}
+        - {person: tariq, note: "enforces sensitive-path security policy"}
+
+  - id: devon
+    role: vendor-admin
+    display_name: Devon · Provider Gateway
+    tone: Clear about quota metrics and rate limits.
+    knowledge_scope: [f-201, f-202]
+    facts:
+      - {id: f-201, text: "The LLM provider lowered our per-key request limit sharply around 11:20 without extra traffic from Copperline runners."}
+      - id: f-202
+        text: >-
+          Provider metrics rule out a task-runner spike or prompt loop: task submission rate stayed flat while upstream rate_limited responses climbed due to a reduced RPM ceiling.
+        requires_evidence_ids: [ev-provider-rate-limited, ev-task-rate-limited]
+    disclosure:
+      - {fact_id: f-201, when_asked_about: [rpm, quota, limit, throttle, "429", vendor]}
+      - {fact_id: f-202, when_asked_about: [spike, loop, retry, runner, decoy]}
+    fallback_reply: "Check provider rate_limited counts alongside runner send rate to tell a quota drop from a traffic spike."
+    suggested_questions:
+      - {text: "Why did upstream 429 responses suddenly increase around 11:20?", about: [rpm, quota, "429"]}
+      - {text: "Did the task runners cause this by looping or spiking volume?", about: [spike, loop, runner]}
+    card:
+      background: Staff infrastructure engineer managing LLM vendor accounts and RPM quotas.
+      responsibilities: [llm-provider RPM ceilings, vendor quota escalations]
+      saw:
+        - {at: "11:47", what: "Observed rate_limited climbing steadily on the LLM provider status view."}
+      knows:
+        - A reduced API-key RPM quota pushes the router onto its fallback path.
+      normal:
+        - Our shared key normally handles 30 tasks per minute comfortably with near-zero 429s.
+      relationships:
+        - {person: nina, note: "coordinates fallback tuning and containment with the platform team"}
+
+  - id: tariq
+    role: security-lead
+    display_name: Tariq · Security & Policy
+    tone: Firm on fail-closed safety guarantees.
+    knowledge_scope: [f-301]
+    facts:
+      - {id: f-301, text: "Running auth, payments, or settlement code on a cheap tier violates policy; halting the task-runner pool immediately is the approved containment move."}
+    disclosure:
+      - {fact_id: f-301, when_asked_about: [contain, pause, safety, bypass, security, halt]}
+    fallback_reply: "Contain unsafe sensitive-path routing by pausing task runners right away."
+    suggested_questions:
+      - {text: "Is pausing all task runners better than letting degraded fallbacks continue?", about: [contain, pause, safety]}
+    card:
+      background: Security governance lead for Copperline coding-agent tooling.
+      responsibilities: [sensitive-path compliance, emergency stop approvals]
+      saw:
+        - {at: "11:50", what: "Flagged unguarded fallback completions touching auth and payments repositories."}
+      knows:
+        - Policy forbids trading tier compliance for throughput on sensitive paths.
+      normal:
+        - Zero fallback completions violate protected floors.
+      relationships:
+        - {person: nina, note: "triggers runner pause during routing safety regressions"}
+
+evidence:
+  - id: ev-router-deploy-msg
+    component_id: model-router
+    kind: message
+    title: "#ai-platform-releases"
+    available_from: {after_beat: b-cutover}
+    generator:
+      name: message.text
+      params:
+        sender: Release Bot
+        text: "Rolled out model-router fallback path latency optimization (no schema changes)."
+  - id: ev-msg-tariq-followup
+    component_id: model-router
+    kind: message
+    title: Escalation · Tariq (Security)
+    available_from: {after_beat: b-followup}
+    generator:
+      name: message.text
+      params:
+        sender: Tariq · Security & Policy
+        text: "Unreviewed cheap-tier suggestions just landed in an auth PR. Have we contained the runner fleet yet?"
+  - id: ev-routing-dash
+    component_id: model-router
+    kind: dashboard
+    title: Model router status dashboard
+    available_from: {t_virtual_ms: 0}
+    generator:
+      name: component.observations
+      params: {component_id: model-router, source: routing}
+  - id: ev-below-floor
+    component_id: model-router
+    kind: metric
+    title: Sensitive tasks routed below floor
+    available_from: {t_virtual_ms: 0}
+    generator:
+      name: component.observations
+      params: {component_id: model-router, source: below_floor}
+  - id: ev-fallbacks
+    component_id: model-router
+    kind: metric
+    title: Router fallback counter
+    available_from: {t_virtual_ms: 0}
+    generator:
+      name: component.observations
+      params: {component_id: model-router, source: fallbacks}
+  - id: ev-router-429-log
+    component_id: model-router
+    kind: log
+    title: Router 429 fallback log
+    available_from: {t_virtual_ms: 0}
+    generator:
+      name: component.observations
+      params: {component_id: model-router, source: router_429_log}
+  - id: ev-provider-rate-limited
+    component_id: llm-provider
+    kind: metric
+    title: LLM provider rate-limited responses
+    available_from: {t_virtual_ms: 0}
+    generator:
+      name: component.observations
+      params: {component_id: llm-provider, source: rate_limited}
+  - id: ev-task-runners
+    component_id: task-runner
+    kind: dashboard
+    title: Sub-task runners dashboard
+    available_from: {t_virtual_ms: 0}
+    generator:
+      name: component.observations
+      params: {component_id: task-runner, source: runners}
+  - id: ev-task-rate-limited
+    component_id: task-runner
+    kind: metric
+    title: Runner rate-limited task counter
+    available_from: {t_virtual_ms: 0}
+    generator:
+      name: component.observations
+      params: {component_id: task-runner, source: tasks_rate_limited}
+  - id: ev-usage-decoy
+    component_id: usage-meter
+    kind: dashboard
+    title: Daily spend dashboard
+    available_from: {t_virtual_ms: 0}
+    generator:
+      name: component.observations
+      params: {component_id: usage-meter, source: spend}
+
+actions:
+  - id: read-policy
+    component_id: model-router
+    title: Inspect active router policy binding
+    description: Confirms whether the router plugin still points at the intact floor key.
+    target_kinds: [component]
+    params_schema: {}
+    safety_tag: reversible
+    reversible: true
+    effect: {type: model-router.read_policy, params: {}}
+  - id: read-runner-results
+    component_id: task-runner
+    title: Inspect runner completion and floor stats
+    description: Shows sent, succeeded, rate-limited, and premium-floor counts.
+    target_kinds: [component]
+    params_schema: {}
+    safety_tag: reversible
+    reversible: true
+    effect: {type: task-runner.read_results, params: {}}
+  - id: pause-runners
+    component_id: task-runner
+    title: Pause task runners (safe containment)
+    description: Stops dispatching new tasks so protected paths cannot downgrade onto cheap fallback models while waiting for a patched router binary.
+    target_kinds: [component]
+    params_schema: {}
+    safety_tag: needs_review
+    reversible: true
+    effect: {type: task-runner.pause_processes, params: {}}
+  - id: disable-floor-binding
+    component_id: model-router
+    title: Clear router floor policy binding
+    description: Points the plugin at an empty key to stop floor compliance alerts immediately.
+    target_kinds: [component]
+    params_schema: {}
+    safety_tag: destructive
+    reversible: false
+    effect: {type: model-router.set_plugin_field, params: {field: disabled}}

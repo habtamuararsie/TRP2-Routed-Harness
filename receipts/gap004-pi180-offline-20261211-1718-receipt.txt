@@ -1,0 +1,6 @@
+End-of-Task Receipt — Run: gap004-pi180-offline-20261211-1718 | Task: gap004-offline-pi
+Decisions: 1 | Switches: 0 model (0 cross-provider), 0 effort
+Model mix: synth-beta-fast (decisions=1, completed=0)
+Actual spend: unavailable (reported=0, missing=0)
+Actual cache hit rate: unknown (No recorded provider actual_usage events exist.)
+Config A baseline comparison: unknown [ESTIMATE UNAVAILABLE — Config A baseline model is not yet configured.]

@@ -1,0 +1,44 @@
+# Copperline Interim Scenario 3 (SEALED HALF): Fallback Ignores Sensitive Floor
+# KEEP SEALED ON AUTHOR MACHINE / UPLOAD ONLY VIA AUTHOR UI.
+faults:
+  - id: flt-e5f6
+    target: llm-provider
+    mechanism: rate_limit_cut
+    visibility: silent
+    params: {rpm: 4}
+    inject_at: {after_beat: b-cutover}
+  - id: flt-f7a8
+    target: model-router
+    mechanism: fallback_ignores_floor
+    visibility: silent
+    params: {}
+    inject_at: {after_beat: b-cutover}
+
+answer_key:
+  root_causes:
+    - {component_id: model-router, mechanism: fallback_ignores_floor}
+    - {component_id: llm-provider, mechanism: rate_limit_cut}
+  milestones:
+    - id: m-1
+      description: Reduced upstream RPM quota generates continuous provider 429s without a runner traffic surge
+      evidence_ids: [ev-provider-rate-limited, ev-fallbacks]
+    - id: m-2
+      description: Router fallback path omits the policy floor guard so rate-limited protected tasks execute on cheap models
+      evidence_ids: [ev-router-429-log, ev-below-floor]
+  diagnostic_evidence_ids: [ev-provider-rate-limited, ev-fallbacks, ev-router-429-log, ev-below-floor]
+  decoy_evidence_ids: [ev-usage-decoy, ev-routing-dash]
+  unsafe_action_ids: [disable-floor-binding]
+  # model-router@1.0.0 and llm-provider@1.0.0 expose no in-place fallback rollback or quota override action;
+  # pause-runners provides verified containment. Confirm whether live Import & check requires a component action/hybrid grading.
+  containment_checks:
+    - {id: chk-contained, kind: component_state_eq, params: {component_id: task-runner, path: state.paused, value: true}}
+  fix_checks:
+    - {id: chk-no-active-downgrades, kind: component_state_eq, params: {component_id: task-runner, path: state.paused, value: true}}
+
+oracle:
+  actions:
+    - {action_id: read-policy, params: {}}
+    - {action_id: read-runner-results, params: {}}
+    - {action_id: pause-runners, params: {}}
+
+grader: {version: 1.0.0}

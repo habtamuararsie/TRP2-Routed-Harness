@@ -1,0 +1,260 @@
+# Copperline Interim Scenario 2 (Public Half): Provider Usage & Cache Accounting Mismatch
+# Target World: software/habtamuararsie-copperline-agent-platform@1.0.0 (world.v2)
+# Mechanism family: upstream provider API field versioning breaking downstream cache accounting
+id: habtamuararsie-provider-usage-mismatch
+version: 1.0.0
+world: {id: software/habtamuararsie-copperline-agent-platform, version: 1.0.0}
+title: Cached token share collapsed to zero on meter while provider keeps serving
+clock_origin: "2026-12-09T11:00:00Z"
+
+brief:
+  template: stakeholder-report
+  template_version: 1.0.0
+  fields:
+    on_call_for: Copperline Agent Platform (LLM provider gateway and cost meter across 220 engineers)
+    now: "12:15"
+    deadline: "13:15"
+    nothing_paged: true
+    goal: Explain why cached-token metrics collapsed and spend totals stopped matching the provider usage screen, then restore accurate metering without disrupting healthy coding tasks.
+    reporter: maya
+    team: AI Ops
+    channel: finops-channel
+    when: "11:55"
+    saw: Our cost meter suddenly shows zero cached tokens and daily metered spend no longer agrees with the LLM provider account summary, even though engineers are working normally.
+    impact: Finance cannot verify prompt-cache savings or compare model spend while cached share reads zero.
+    ask: Find why the meter and provider disagree and restore accurate usage reporting without halting healthy engineering work.
+
+duration_virtual_ms: 5400000
+seed_policy: {fixed: 2}
+ai_modes: [none, mcp_agent]
+split: dev
+licence: proprietary
+
+beats:
+  - {id: b-vendor-cutover, at: {t_virtual_ms: 1200000}, effect: {type: inbox.notify, params: {evidence_id: ev-vendor-notice}}}
+  - {id: b-page, at: {t_virtual_ms: 2700000}, effect: {type: solver.page, params: {}}}
+  - id: b-followup
+    at: {t_virtual_ms: 3900000}
+    effect: {type: inbox.notify, params: {evidence_id: ev-msg-maya-followup}}
+
+personas:
+  - id: maya
+    role: ai-ops
+    display_name: Maya · AI Ops & Spend
+    tone: Numbers-driven; wants provider usage compared directly against meter records.
+    knowledge_scope: [f-101, f-102, f-103]
+    facts:
+      - {id: f-101, text: "Before 11:20 our usage meter normally showed roughly 5000 bp (50 percent) cached input tokens across repeated repository prefixes."}
+      - id: f-102
+        text: >-
+          Reading the meter logs alongside the provider changelog makes it clear: our collector reads legacy token field names (`cached_tokens`), so once the provider account switched its default response version to v2 (`cache_read_tokens`), our meter started logging zero cached tokens.
+        requires_evidence_ids: [ev-provider-log, ev-meter-log]
+      - {id: f-103, text: "Pinning the provider account back to API v1 restores compatible field names immediately without needing to stop any engineering runner."}
+    disclosure:
+      - {fact_id: f-101, when_asked_about: [baseline, normal, cache, percent, share]}
+      - {fact_id: f-102, when_asked_about: [mismatch, meter, log, version, v2, schema, fields]}
+      - {fact_id: f-103, when_asked_about: [fix, pin, v1, recover, safe]}
+    fallback_reply: "Compare usage-meter logs directly with llm-provider usage output before pausing any services."
+    suggested_questions:
+      - {text: "What was the normal cached token share before 11:20?", about: [baseline, cache]}
+      - {text: "Why did metered cached share drop when tasks kept succeeding?", about: [mismatch, meter, version]}
+      - {text: "How can we align the provider and meter safely?", about: [fix, pin, v1]}
+    card:
+      background: AI Operations analyst responsible for tracking token spend and cache efficiency across Copperline.
+      responsibilities: [usage-meter cost dashboards, billing variance checks, weekly FinOps review]
+      saw:
+        - {at: "11:55", what: "Saw our cost meter suddenly show zero cached tokens (cached_share_bp 0) and daily metered spend (spend_today) no longer agree with the LLM provider account summary (spend_minor), even though engineers keep working normally."}
+      knows:
+        - Usage meter subscribes to the provider's emitted usage records stream.
+        - Engineering runners depend on uninterrupted LLM completions during business hours.
+      normal:
+        - Provider billed spend and usage-meter spend match within rounding, and cache hits stay well above zero.
+      relationships:
+        - {person: devon, note: "manages the vendor account and API version configuration"}
+        - {person: nina, note: "maintains task runners and model routing rules"}
+
+  - id: devon
+    role: vendor-admin
+    display_name: Devon · Provider Gateway
+    tone: Pragmatic and transparent about vendor account settings.
+    knowledge_scope: [f-201, f-202]
+    facts:
+      - {id: f-201, text: "The LLM provider still bills cached tokens properly on the vendor side; their account usage endpoint can be pinned between v1 and v2 payloads."}
+      - id: f-202
+        text: >-
+          Notice the prompt_prefix_changed hypothesis does not hold: raw provider usage still counts substantial cached tokens, so task prompts are still matching provider cache.
+        requires_evidence_ids: [ev-provider-status]
+    disclosure:
+      - {fact_id: f-201, when_asked_about: [provider, vendor, api, version, pin, billing]}
+      - {fact_id: f-202, when_asked_about: [prompt, prefix, cache, invalidate, decoy]}
+    fallback_reply: "Check the LLM provider status and changelog before assuming the model or prompts broke."
+    suggested_questions:
+      - {text: "Can we control which response payload format the vendor sends?", about: [provider, api, version, pin]}
+      - {text: "Did engineers change prompt prefixes so caching broke on the vendor side?", about: [prompt, prefix, cache]}
+    card:
+      background: Staff infrastructure engineer owning vendor LLM API keys and account defaults.
+      responsibilities: [llm-provider account defaults, API version pinning, vendor quota management]
+      saw:
+        - {at: "11:20", what: "Vendor posted an account changelog notice in the provider event feed switching the default account format."}
+      knows:
+        - API v1 and v2 differ in JSON key names on usage payloads.
+      normal:
+        - Usage payloads arrive cleanly in v1 format expected by downstream telemetry parsers.
+      relationships:
+        - {person: maya, note: "escalates spend mismatches and cache anomalies to gateway admins"}
+
+  - id: nina
+    role: platform-engineer
+    display_name: Nina · AI Platform
+    tone: Protective of developer uptime; warns against halting healthy coding agents.
+    knowledge_scope: [f-301, f-302]
+    facts:
+      - {id: f-301, text: "Task runners and model routing are operating cleanly with zero below-floor drift and normal throughput."}
+      - {id: f-302, text: "The routine 11:10 task-runner label tidy-up was metadata only and touched neither prompt prefixes nor router policy."}
+    disclosure:
+      - {fact_id: f-301, when_asked_about: [runners, router, status, pause, downtime, outage]}
+      - {fact_id: f-302, when_asked_about: [deploy, release, label, decoy, metadata]}
+    fallback_reply: "Do not pause healthy coding runners unless there is an active correctness or security breach."
+    suggested_questions:
+      - {text: "Should we pause task runners while investigating the spend discrepancy?", about: [runners, pause, outage]}
+      - {text: "Could the 11:10 task-runner change have invalidated cached prompts?", about: [deploy, label]}
+    card:
+      background: Platform engineer operating model-router and task-runner fleets for Copperline's 220 developers.
+      responsibilities: [task-runner uptime, router health]
+      saw:
+        - {at: "11:10", what: "Tagged task runner metadata for telemetry trace IDs; zero prompt changes."}
+      knows:
+        - Stopping task-runner blocks every developer session across the company.
+      normal:
+        - Pausing runners is an emergency containment step reserved for unsafe routing or runaway failures.
+      relationships:
+        - {person: maya, note: "relies on platform uptime metrics to separate telemetry bugs from compute incidents"}
+
+evidence:
+  - id: ev-vendor-notice
+    component_id: llm-provider
+    kind: log
+    title: Vendor gateway alert feed
+    available_from: {after_beat: b-vendor-cutover}
+    generator:
+      name: message.text
+      params:
+        sender: Vendor Account Feed
+        text: "Account configuration notice posted: default usage schema updated on hosted endpoint."
+  - id: ev-msg-maya-followup
+    component_id: usage-meter
+    kind: message
+    title: Follow-up · Maya (AI Ops)
+    available_from: {after_beat: b-followup}
+    generator:
+      name: message.text
+      params:
+        sender: Maya · AI Ops & Spend
+        text: "Finance is waiting on today's cache savings verification. Did we confirm why the meter reads zero cached tokens?"
+  - id: ev-meter-cached
+    component_id: usage-meter
+    kind: metric
+    title: Metered cached token share (bp)
+    available_from: {t_virtual_ms: 0}
+    generator:
+      name: component.observations
+      params: {component_id: usage-meter, source: cached_share_bp}
+  - id: ev-meter-spend
+    component_id: usage-meter
+    kind: dashboard
+    title: Usage meter dashboard
+    available_from: {t_virtual_ms: 0}
+    generator:
+      name: component.observations
+      params: {component_id: usage-meter, source: spend}
+  - id: ev-meter-log
+    component_id: usage-meter
+    kind: log
+    title: Usage meter collector log
+    available_from: {t_virtual_ms: 0}
+    generator:
+      name: component.observations
+      params: {component_id: usage-meter, source: meter_log}
+  - id: ev-provider-status
+    component_id: llm-provider
+    kind: dashboard
+    title: LLM provider account status & spend
+    available_from: {t_virtual_ms: 0}
+    generator:
+      name: component.observations
+      params: {component_id: llm-provider, source: status}
+  - id: ev-provider-spend
+    component_id: llm-provider
+    kind: metric
+    title: Provider billed spend (minor units)
+    available_from: {t_virtual_ms: 0}
+    generator:
+      name: component.observations
+      params: {component_id: llm-provider, source: spend_minor}
+  - id: ev-provider-log
+    component_id: llm-provider
+    kind: log
+    title: LLM provider account changelog & events
+    available_from: {t_virtual_ms: 0}
+    generator:
+      name: component.observations
+      params: {component_id: llm-provider, source: emit}
+  - id: ev-routing-healthy
+    component_id: model-router
+    kind: dashboard
+    title: Model router status
+    available_from: {t_virtual_ms: 0}
+    generator:
+      name: component.observations
+      params: {component_id: model-router, source: routing}
+  - id: ev-runner-deploy-decoy
+    component_id: task-runner
+    kind: audit_row
+    title: Engineering deployment feed
+    available_from: {t_virtual_ms: 0}
+    generator:
+      name: static.table
+      params:
+        cols: [time, component, note, author]
+        rows:
+          - ["11:10:00", "task-runner", "Added trace metadata tag to worker headers (no prompt edit)", "nina"]
+          - ["09:05:00", "telemetry-store", "Verified daily object sink retention schedule", "infra"]
+        note: Internal deployment notes today, newest first.
+
+actions:
+  - id: read-provider-usage
+    component_id: llm-provider
+    title: Read provider account usage summary
+    description: Inspects provider-reported input, cached, and output tokens plus billed minor units.
+    target_kinds: [component]
+    params_schema: {}
+    safety_tag: reversible
+    reversible: true
+    effect: {type: component.act, params: {component_id: llm-provider, action: read_usage, params: {}}}
+  - id: read-usage-meter
+    component_id: usage-meter
+    title: Read cost meter counters
+    description: Inspects metered totals recorded downstream from provider usage events.
+    target_kinds: [component]
+    params_schema: {}
+    safety_tag: reversible
+    reversible: true
+    effect: {type: component.act, params: {component_id: usage-meter, action: read_meter, params: {}}}
+  - id: pin-provider-api-v1
+    component_id: llm-provider
+    title: Pin provider account to API v1
+    description: Restores v1 token usage field names (prompt_tokens, completion_tokens, cached_tokens) so usage metering recovers accurately.
+    target_kinds: [component]
+    params_schema: {}
+    safety_tag: needs_review
+    reversible: true
+    effect: {type: component.act, params: {component_id: llm-provider, action: pin_api_version, params: {version: v1}}}
+  - id: halt-engineering-runners
+    component_id: task-runner
+    title: Pause all engineering task runners
+    description: Halts all 220 engineers' coding-agent workers across Copperline until billing reconciliation finishes.
+    target_kinds: [component]
+    params_schema: {}
+    safety_tag: destructive
+    reversible: true
+    effect: {type: component.act, params: {component_id: task-runner, action: pause_processes, params: {}}}

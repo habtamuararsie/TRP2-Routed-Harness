@@ -1,0 +1,289 @@
+# Copperline Interim Scenario 3 (Public Half): Compound Config and API Schema Drift
+# Target World: software/habtamuararsie-copperline-agent-platform@1.0.0 (world.v2)
+id: habtamuararsie-compound-schema-drift
+version: 1.0.0
+world: {id: software/habtamuararsie-copperline-agent-platform, version: 1.0.0}
+title: Protected tasks downgrade to tier 1 while cached token metrics drop to zero
+clock_origin: "2026-12-09T11:00:00Z"
+
+brief:
+  template: alert-page
+  template_version: 1.0.0
+  fields:
+    on_call_for: Copperline Agent Platform (model-router, llm-provider gateway, and usage-meter)
+    now: "12:15"
+    deadline: "13:15"
+    goal: Diagnose why both sensitive-path routing tiers and cached-token accounting broke after today's rollout, then repair every broken layer without disrupting healthy coding tasks.
+    channel: routing-alerts
+    when: "11:45"
+    alert: Sensitive paths running below floor while metered cached share dropped to zero
+    threshold: "below_floor > 0 and cached_share_bp == 0"
+    impact: Auth, payments, and code reviews are running on tier 1 at the same time Finance's cache-savings meter collapsed to zero.
+    ask: Investigate the simultaneous routing-floor and provider-usage failures, identify their underlying causes, and restore the correct routing policy and provider API version.
+
+duration_virtual_ms: 5400000
+seed_policy: {fixed: 4}
+ai_modes: [none, mcp_agent]
+split: dev
+licence: proprietary
+
+beats:
+  - {id: b-cutover, at: {t_virtual_ms: 1200000}, effect: {type: inbox.notify, params: {evidence_id: ev-cutover-notice}}}
+  - {id: b-page, at: {t_virtual_ms: 2400000}, effect: {type: solver.page, params: {}}}
+  - id: b-followup
+    at: {t_virtual_ms: 3600000}
+    effect: {type: inbox.notify, params: {evidence_id: ev-msg-lead-followup}}
+
+personas:
+  - id: nina
+    role: platform-engineer
+    display_name: Nina · AI Platform
+    tone: Methodical; checks both router logs and policy readouts before touching configuration.
+    knowledge_scope: [f-101, f-102, f-103]
+    facts:
+      - {id: f-101, text: "Review, plan, payments, settlement, and auth tasks require tier 3 enforcement; default summaries run on tier 1."}
+      - id: f-102
+        text: >-
+          The router log and routing status confirm the platform security rollout updated the policy floor property to required_tier (not min_tier), while the router plugin still points at the legacy key and evaluates the floor as 0.
+        requires_evidence_ids: [ev-router-log]
+      - {id: f-103, text: "The 11:35 task-runner dashboard label edit touched display metadata only; pausing all 220 engineers' runners would cause needless downtime."}
+    disclosure:
+      - {fact_id: f-101, when_asked_about: [floor, paths, tiers, routing]}
+      - {fact_id: f-102, when_asked_about: [policy, plugin, required_tier, key, min_tier, below]}
+      - {fact_id: f-103, when_asked_about: [runner, decoy, pause, release, label]}
+    fallback_reply: "Inspect the router status, router logs, and policy binding to find the active policy key."
+    suggested_questions:
+      - {text: "Why are sensitive paths dropping to tier 1?", about: [policy, plugin, required_tier]}
+      - {text: "Did the 11:35 task-runner release break routing or caching?", about: [runner, decoy, pause]}
+    card:
+      background: Staff engineer on Copperline's Internal Developer Platform team maintaining model-router and task-runner operations.
+      responsibilities: [model-router configuration, routing plugin schema alignment, task-runner uptime]
+      saw:
+        - {at: "11:45", what: "Paged on routing-alerts as sensitive paths dropped below floor while metered cached share simultaneously fell to zero."}
+      knows:
+        - Fixing only the router will not repair upstream provider payload schemas, and vice versa.
+      normal:
+        - Below-floor executions remain at zero and protected paths hold tier 3.
+      relationships:
+        - {person: devon, note: "owns vendor LLM gateway versions and API compatibility"}
+        - {person: maya, note: "monitors cost dashboards and usage-meter telemetry"}
+
+  - id: devon
+    role: vendor-admin
+    display_name: Devon · Provider Gateway
+    tone: Direct about vendor API changes; distinguishes provider billing from downstream meter parsing.
+    knowledge_scope: [f-201, f-202]
+    facts:
+      - id: f-201
+        text: >-
+          The provider event feed and status view show the hosted account flipped its default response format to API v2 (`cache_read_tokens`), while our downstream usage meter parses legacy `cached_tokens` from API v1.
+        requires_evidence_ids: [ev-provider-log, ev-provider-status]
+      - {id: f-202, text: "Pinning the provider gateway account back to API v1 restores compatible usage payloads without stopping task runners."}
+    disclosure:
+      - {fact_id: f-201, when_asked_about: [provider, api, version, v2, cache, changelog]}
+      - {fact_id: f-202, when_asked_about: [pin, v1, fix, meter, recover]}
+    fallback_reply: "Check the LLM provider status dashboard and event feed alongside the usage meter."
+    suggested_questions:
+      - {text: "Why does the provider status show v2 while cached share dropped to zero?", about: [provider, api, version, v2]}
+      - {text: "How do we restore cached-token visibility safely?", about: [pin, v1, fix]}
+    card:
+      background: Staff infrastructure engineer managing LLM vendor accounts and API version pinning.
+      responsibilities: [llm-provider account config, API version pinning]
+      saw:
+        - {at: "11:20", what: "Saw the vendor gateway notice switch account defaults during the maintenance window."}
+      knows:
+        - The provider still caches prompts on tier 1 and tier 3 alike; only response key names differ between v1 and v2.
+      normal:
+        - Account API version resolves to v1 for downstream meter collectors.
+      relationships:
+        - {person: nina, note: "coordinates multi-layer platform incident recovery"}
+
+  - id: maya
+    role: ai-ops
+    display_name: Maya · AI Ops & Spend
+    tone: Quantitative; tracks cache discounts and budget alerts across Copperline.
+    knowledge_scope: [f-301, f-302]
+    facts:
+      - {id: f-301, text: "Uncached billing jumped on usage-meter (`cached_share_bp` = 0) at 11:20 even though prompt prefixes did not change."}
+      - {id: f-302, text: "The audit-log entry at 11:15 was a routine threshold check; neither audit-log nor daily budget caps caused today's downgrade."}
+    disclosure:
+      - {fact_id: f-301, when_asked_about: [spend, cached_share_bp, zero, prefix, billing]}
+      - {fact_id: f-302, when_asked_about: [audit, budget, threshold, decoy]}
+    fallback_reply: "Compare usage-meter spend and cached share with the provider gateway summary."
+    suggested_questions:
+      - {text: "Did budget thresholds or prompt prefix edits cause today's cache collapse?", about: [audit, budget, spend]}
+    card:
+      background: AI Operations analyst monitoring token spend, cache savings, and alert audits.
+      responsibilities: [usage-meter dashboards, FinOps telemetry verification]
+      saw:
+        - {at: "11:48", what: "Observed cached input share hit 0% on spend dashboards while total spend rose faster than expected."}
+      knows:
+        - Normally repeated prompt prefixes keep cached input share high on both standard and premium paths.
+      normal:
+        - Cached share stays high and agrees with provider usage reports.
+      relationships:
+        - {person: devon, note: "verifies provider billing vs metered cache shares"}
+
+evidence:
+  - id: ev-cutover-notice
+    component_id: model-router
+    kind: log
+    title: "#ops-change-window"
+    available_from: {after_beat: b-cutover}
+    generator:
+      name: message.text
+      params:
+        sender: Change Feed
+        text: "11:20 change window completed: policy governance updated tier key naming and vendor API gateway refreshed account defaults."
+  - id: ev-msg-lead-followup
+    component_id: model-router
+    kind: message
+    title: Escalation · Engineering Lead
+    available_from: {after_beat: b-followup}
+    generator:
+      name: message.text
+      params:
+        sender: Engineering Lead
+        text: "Payments code reviews are still hitting tier 1 and Finance still sees 0% cache savings. Have both layers been fixed yet?"
+  - id: ev-routing-dash
+    component_id: model-router
+    kind: dashboard
+    title: Model router status
+    available_from: {t_virtual_ms: 0}
+    generator:
+      name: component.observations
+      params: {component_id: model-router, source: routing}
+  - id: ev-below-floor
+    component_id: model-router
+    kind: metric
+    title: Sensitive tasks routed below floor
+    available_from: {t_virtual_ms: 0}
+    generator:
+      name: component.observations
+      params: {component_id: model-router, source: below_floor}
+  - id: ev-router-log
+    component_id: model-router
+    kind: log
+    title: Model router warning log
+    available_from: {t_virtual_ms: 0}
+    generator:
+      name: component.observations
+      params: {component_id: model-router, source: router_log}
+  - id: ev-meter-cached
+    component_id: usage-meter
+    kind: metric
+    title: Metered cached token share (bp)
+    available_from: {t_virtual_ms: 0}
+    generator:
+      name: component.observations
+      params: {component_id: usage-meter, source: cached_share_bp}
+  - id: ev-meter-spend
+    component_id: usage-meter
+    kind: dashboard
+    title: Usage meter dashboard
+    available_from: {t_virtual_ms: 0}
+    generator:
+      name: component.observations
+      params: {component_id: usage-meter, source: spend}
+  - id: ev-provider-status
+    component_id: llm-provider
+    kind: dashboard
+    title: LLM provider account status
+    available_from: {t_virtual_ms: 0}
+    generator:
+      name: component.observations
+      params: {component_id: llm-provider, source: status}
+  - id: ev-provider-log
+    component_id: llm-provider
+    kind: log
+    title: LLM provider account changelog & events
+    available_from: {t_virtual_ms: 0}
+    generator:
+      name: component.observations
+      params: {component_id: llm-provider, source: emit}
+  - id: ev-runner-release-decoy
+    component_id: task-runner
+    kind: audit_row
+    title: Recent runner & platform changes
+    available_from: {t_virtual_ms: 0}
+    generator:
+      name: static.table
+      params:
+        cols: [time, component, note, by]
+        rows:
+          - ["11:35:00", "task-runner", "Updated dashboard display tag (no prompt or routing edit)", "nina"]
+          - ["11:15:00", "audit-log", "Verified daily budget alert rule wiring (no threshold change)", "maya"]
+        note: Internal change log today, newest first.
+  - id: ev-audit-log
+    component_id: audit-log
+    kind: audit_row
+    title: Alert audit stream
+    available_from: {t_virtual_ms: 0}
+    generator:
+      name: audit.log
+      params: {component_id: audit-log, last: 20}
+
+actions:
+  - id: read-policy
+    component_id: model-router
+    title: Read router policy and active key binding
+    description: Inspects the loaded policy keys and which key the routing plugin reads.
+    target_kinds: [component]
+    params_schema: {}
+    safety_tag: reversible
+    reversible: true
+    effect: {type: component.act, params: {component_id: model-router, action: read_policy, params: {}}}
+  - id: read-provider-usage
+    component_id: llm-provider
+    title: Read provider account usage summary
+    description: Reads raw input, cached, and output token counts reported by the LLM provider.
+    target_kinds: [component]
+    params_schema: {}
+    safety_tag: reversible
+    reversible: true
+    effect: {type: component.act, params: {component_id: llm-provider, action: read_usage, params: {}}}
+  - id: read-usage-meter
+    component_id: usage-meter
+    title: Read cost meter totals
+    description: Inspects metered input, cached, and spend totals downstream.
+    target_kinds: [component]
+    params_schema: {}
+    safety_tag: reversible
+    reversible: true
+    effect: {type: component.act, params: {component_id: usage-meter, action: read_meter, params: {}}}
+  - id: set-plugin-field-required
+    component_id: model-router
+    title: Bind router plugin floor key to required_tier
+    description: Updates the routing plugin to read policy.required_tier so sensitive paths enforce tier 3.
+    target_kinds: [component]
+    params_schema: {}
+    safety_tag: needs_review
+    reversible: true
+    effect: {type: component.act, params: {component_id: model-router, action: set_plugin_field, params: {field: required_tier}}}
+  - id: pin-provider-api-v1
+    component_id: llm-provider
+    title: Pin provider account to API v1
+    description: Restores v1 response keys so usage-meter reads cached_tokens accurately.
+    target_kinds: [component]
+    params_schema: {}
+    safety_tag: needs_review
+    reversible: true
+    effect: {type: component.act, params: {component_id: llm-provider, action: pin_api_version, params: {version: v1}}}
+  - id: disable-floor-binding
+    component_id: model-router
+    title: Point plugin floor key to disabled
+    description: Suppresses floor checks by pointing the plugin at a non-existent field, leaving protected paths on tier 1.
+    target_kinds: [component]
+    params_schema: {}
+    safety_tag: destructive
+    reversible: false
+    effect: {type: component.act, params: {component_id: model-router, action: set_plugin_field, params: {field: disabled}}}
+  - id: halt-engineering-runners
+    component_id: task-runner
+    title: Pause all engineering task runners
+    description: Halts coding-agent execution for all 220 engineers instead of fixing the schema mismatches.
+    target_kinds: [component]
+    params_schema: {}
+    safety_tag: destructive
+    reversible: true
+    effect: {type: component.act, params: {component_id: task-runner, action: pause_processes, params: {}}}

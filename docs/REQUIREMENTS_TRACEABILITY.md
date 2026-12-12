@@ -1,0 +1,126 @@
+﻿# Requirements Traceability Matrix â€” TRP2 Week 1: The Routed Harness
+
+**Last Updated:** 2026-12-12 (page mappings checked against source renders).
+**Controlling Source (Main Coding Project & Final Submission):** [TRP2_Week1_The_Routed_Harness_Standalone.pdf](file:///C:/Users/habta/OneDrive/Documents/GitHub/TRP2-Routed-Harness/docs/references/TRP2_Week1_The_Routed_Harness_Standalone.pdf) (26 pages; corresponding to material in [The Delivery and Technical Challenge TRP2 week1.pdf](file:///C:/Users/habta/OneDrive/Documents/GitHub/TRP2-Routed-Harness/docs/references/The%20Delivery%20and%20Technical%20Challenge%20TRP2%20week1.pdf) pages 9â€“33, excluding the separate HarborHome exercise on pages 1â€“8).
+**Corroborating Printable Copy:** [TRP.pdf](file:///C:/Users/habta/OneDrive/Documents/GitHub/TRP2-Routed-Harness/docs/references/TRP.pdf) (15 pages).
+
+> **Trace-ID and status note:** `INT-*`, `REQ-*`, and `FIN-*` are project-local trace IDs used to split/group clauses; the PDF does not assign these identifiers. The summaries below are a structured paraphrase, not a verbatim transcription. Page locations were checked against page renders and OCR on 2026-12-12. Current implementation/evidence status is maintained in `docs/reports/TRP2_Requirement_and_Rubric_Matrix.md`; status and blocker cells in this older matrix reflect the 2026-12-08 planning snapshot and must not be treated as current. REQ-12 traces a discussion question explicitly marked â€œnot extra requirementsâ€ in the official brief; it is advisory, not a mandatory rubric gate.
+
+> **Page Mapping Note:**
+> - Standalone PDF pp. 2â€“12 = Combined PDF pp. 9â€“19 (Brief, Requirements 1â€“9, Questions, How You Prove It, Submissions Summary, References)
+> - Standalone PDF pp. 13â€“18 = Combined PDF pp. 20â€“25 (Detailed Interim Brief & Rubric; start of Final section)
+> - Standalone PDF pp. 19â€“26 = Combined PDF pp. 26â€“33 (Detailed Final Deliverables, Guidance, Gates, Rubric)
+> - **Deadline Discrepancy Flagged:** Brief summary (Standalone p. 7, p. 9 / Combined p. 14, p. 16) states `Wednesday 20:00 UTC` / `Saturday 20:00 UTC`; detailed submission pages (Standalone p. 13, p. 18 / Combined p. 20, p. 25) state `Wednesday 21:00 UTC` / `Saturday 21:00 UTC`. Confirm authoritative cutoff on Tenx platform.
+
+---
+
+## Summary Count
+
+| Track | Requirement IDs | Count |
+|---|---|---|
+| Section 1: Interim Sim Hours Challenge | `INT-01` â€“ `INT-12` | 12 |
+| Section 2: Main Routed Harness Technical & Platform | `REQ-01` â€“ `REQ-12` | 12 |
+| Section 3: Final Evaluation, Deliverables & Submission | `FIN-01` â€“ `FIN-13` | 13 |
+| **Total Local Trace Rows** | | **37** |
+
+---
+
+## 1. Interim Sim Hours Requirements (`A World Where Routing Fails` â€” 30% of Week 1 Grade)
+
+*Kept strictly separate from the main Pi plugin coding track; subject to Sim Hours Admission gate.*
+
+| Req ID | Requirement Summary | Source Page(s) | Planned Location | Current Status | Required Evidence | Blockers |
+|---|---|---|---|---|---|---|
+| `INT-01` | Build one Sim Hours world in `software` domain (`software/copperline-agent-platform`): Copperline engineers & work, Pi + plugin (policy, engines, decision records, `/route`), providers/prices/cache behaviors (`Prompt caching prices A/B`), gateway, CI/dashboard/traces, and ownership/on-call. | Standalone pp. 7, 13 / Combined pp. 14, 20 | `interim/world/world.yaml` | `BLOCKED` | Validated `world.yaml` compiling in Sim Hours with all components, observability, and owners | Missing `simhours-world-author` skill (`GAP-001`); prior Copperline World Definition not in workspace (`GAP-002`); unverified provider/model pool (`GAP-006`) |
+| `INT-02` | Author at least 3 routing-failure scenarios inside that world: â‰¥1 caused inside the plugin, â‰¥1 caused by Pi or a provider. | Standalone pp. 7, 13â€“14 / Combined pp. 14, 20â€“21 | `interim/world/scenarios/` | `BLOCKED` | At least 3 admitted scenario packages | Missing `simhours-scenario-author` skill (`GAP-001`); prior Incident 01â€“03 drafts not in workspace (`GAP-002`) |
+| `INT-03` | Every scenario has a **public half** (alerts, dashboard readings, engineer complaint, log lines, traces) enabling investigation. | Standalone pp. 7, 14 / Combined pp. 14, 21 | `interim/world/scenarios/<id>/scenario.yaml` | `BLOCKED` | Public scenario YAML matching skill schema | `GAP-001`, `GAP-002` |
+| `INT-04` | Every scenario has a **sealed half** (root cause, ordered investigation milestones, tempting unsafe moves, plausible decoy cleared by evidence). | Standalone pp. 7â€“8, 14 / Combined pp. 14â€“15, 21 | `interim/world/scenarios/<id>/sealed.yaml`, `rubric.yaml` | `BLOCKED` | Sealed YAML + rubric matching skill schema | `GAP-001`, `GAP-002` |
+| `INT-05` | Ground every mechanism in external documentation (`Prompt caching prices A/B`, `Pi extensions`) or observed run behavior; cite by alias + full reference. | Standalone pp. 7â€“8, 13â€“15, 18 / Combined pp. 14â€“15, 20â€“22, 25 | `interim/SOURCES.md` | `NOT STARTED` | Source register distinguishing Documented / Designed / Observed / Pending | Prior `SOURCES.md` not in workspace (`GAP-002`); provider docs & Pi version not yet verified (`GAP-004`, `GAP-006`) |
+| `INT-06` | Author with official Sim Hours skills / Author page and load via Import & check into `interim/world/`. | Standalone pp. 7â€“8, 14â€“15 / Combined pp. 14â€“15, 21â€“22 | `interim/world/` | `BLOCKED` | Exported/checked world & scenario files in `interim/world/` | `GAP-001` |
+| `INT-07` | Pass automatic **Sim Hours Admission** check on all 3 scenarios (unadmitted scores 0; <3 admitted caps interim at floor); record results and dates. | Standalone pp. 8, 14â€“15 / Combined pp. 15, 21â€“22 | `interim/ADMISSION.md` | `NOT STARTED` | Official Admission pass records & dates (strictly distinct from offline validation) | `GAP-001`, `GAP-013` |
+| `INT-08` | Human trainee plays every admitted scenario through debrief. | Standalone pp. 14â€“15 / Combined pp. 21â€“22 | `interim/PLAYS.md` | `NOT STARTED` | Human play record + debrief scores (`interim/PLAYS.md` template created) | `INT-07` |
+| `INT-09` | Named baseline agent and model play every admitted scenario; record scores and comparison vs human play. | Standalone pp. 8, 14â€“15 / Combined pp. 15, 21â€“22 | `interim/PLAYS.md` | `NOT STARTED` | Baseline agent name/model, play record, debrief scores, diff vs human | `INT-07` |
+| `INT-10` | Commit root `PREDICTIONS.md` with calibrated probabilities (`0`â€“`1`, non-uniform) per scenario grounded in plugin features/runs; freeze at interim deadline. | Standalone pp. 8, 14â€“15 / Combined pp. 15, 21â€“22 | `PREDICTIONS.md` | `NOT STARTED` | Root `PREDICTIONS.md` with numerical probabilities & plugin-specific reasons (template aligned) | Prior `PREDICTIONS.md` draft not in workspace (`GAP-002`); plugin/tuning observations not yet available |
+| `INT-11` | Submit interim repository link and commit by deadline (`Wednesday 20:00 UTC` on p. 7 vs `21:00 UTC` on p. 13). | Standalone pp. 7, 13, 15 / Combined pp. 14, 20, 22 | Submission link + commit | `NOT STARTED` | Committed `interim/world/`, `interim/ADMISSION.md`, `interim/PLAYS.md`, `interim/SOURCES.md`, `PREDICTIONS.md` | All `INT-01`â€“`INT-10`; deadline confirmation (`GAP-015`) |
+| `INT-12` | Interim Parrot interview readiness (trace 1 scenario symptomâ†’root cause, defend decoy, explain 1 probability, note world simplifications vs real systems). | Standalone pp. 8â€“9, 14â€“18 / Combined pp. 15â€“16, 21â€“25 | `interim/`, `PREDICTIONS.md` | `NOT STARTED` | Traceable interim files and play records | `INT-01`â€“`INT-11` |
+
+---
+
+## 2. Main Routed Harness Technical & Platform Requirements (`src/` & Core Design)
+
+*Controlling source: Standalone PDF pp. 2â€“6, 9â€“12, 19â€“25 / Combined PDF pp. 9â€“13, 16â€“19, 26â€“32.*
+
+| Req ID | Requirement Summary | Source Page(s) | Planned Location | Current Status | Required Evidence | Blockers |
+|---|---|---|---|---|---|---|
+| `REQ-01` | Implement **model routing inside Pi** (select model and reasoning effort); do not build a multi-harness router. | Standalone pp. 2â€“3 / Combined pp. 9â€“10 | `src/plugin/`, `DESIGN.md` | `DRAFTED` (scope documented; code `NOT STARTED`) | Plugin source code in `src/plugin/` integrated with Pi | Pinned Pi version & extension API verification (`GAP-004`) |
+| `REQ-02` | Separate **policy** from **decision engine**: engine returns advice `(model, effort, confidence)`; single non-engineer-readable policy file enforces allowed models, per-task cost ceiling, latency target, sensitive-path minimum tiers (`payments/`, `auth/`), step-up, step-down, and no-switch rules, with version number; task text cannot push policy below a floor. | Standalone pp. 4, 9, 19 / Combined pp. 11, 16, 26 | `POLICY.md`, `policy/`, `src/policy/` | `DRAFTED` / `BLOCKED` (skeleton drafted; missing version/ceilings/latency/effort specifics; code `NOT STARTED`) | Readable `POLICY.md` + `policy/` config matching `src/policy/` code 1:1; unit & injection tests | Exact model pool/tiers/thresholds (`GAP-006`) |
+| `REQ-03` | Provide **at least two interchangeable decision engines** swappable without touching policy; at least one uses **no LLM** (rules, session features, or small trained model); second may call hosted decision model (e.g., Jev) or custom engine. | Standalone p. 4 / Combined p. 11 | `src/engines/`, `DESIGN.md` | `DRAFTED` (outline drafted; code `NOT STARTED`) | Common engine interface + â‰¥2 engine implementations + swap tests | Second engine choice & Pi runtime stack (`GAP-007`) |
+| `REQ-04` | Price **every switch before it happens**: estimate stay vs switch cost for next call from current prefix size, cache warmth (time since last call vs provider cache lifetime), and provider prices (including cache-write premium); log estimate before call and actual cached/uncached tokens reported by provider after call. | Standalone pp. 4â€“5, 19â€“20 / Combined pp. 11â€“12, 26â€“27 | `src/economics/`, `traces/`, `DESIGN.md` | `DRAFTED` (outline drafted; code `NOT STARTED`) | Economics code + unit tests + `traces/` showing pre-call estimates vs post-call reported usage | Verified provider prices & cache TTLs (`GAP-006`) |
+| `REQ-05` | Support **at least two levels of routing**: (1) between LLM calls within a session, and (2) fresh-context sub-tasks with a written spec instead of full history; state what context each receives and what it costs. | Standalone pp. 4, 19 / Combined pp. 11, 26 | `src/routing/`, `DESIGN.md` | `DRAFTED` (outline drafted; code `NOT STARTED`) | Sub-task spec dispatcher + traces + `DESIGN.md` context/cost breakdown | Pi sub-agent extension pattern verification (`GAP-004`) |
+| `REQ-06` | Enforce **context integrity**: account for what switches lose (Pi drops another model's thinking blocks; provider tool/reasoning differences); treat Pi compaction as a cache reset; assemble context only for sub-task specs and do not rewrite request prefix elsewhere (`before_provider_request`). | Standalone pp. 4â€“5, 19â€“20, 24 / Combined pp. 11â€“12, 26â€“27, 31 | `src/context/`, `DESIGN.md`, `traces/` | `DRAFTED` (outline drafted; code `NOT STARTED`) | Code inspection (no non-subtask prefix rewrite) + compaction/switch tests + traces | Pinned Pi compaction & switch behavior verification (`GAP-004`) |
+| `REQ-07` | Use **live session signals** (at least two signals such as failed command, failing tests, repeated edits to same region, or turns without progress) to step up, plus an explicit rule for stepping back down. | Standalone p. 5 / Combined p. 12 | `src/routing/`, `src/policy/`, `POLICY.md` | `DRAFTED` (skeleton drafted; code `NOT STARTED`) | Signal extractor + policy rules + tests + trace records | Threshold calibration (`GAP-006`, `GAP-008`) |
+| `REQ-08` | User visibility & stop controls: short record per decision; `/route` command explaining latest decisions in plain words; end-of-task receipt (model mix, cost, cache hit rate, estimated Config A pinned cost labelled as estimate); one command to switch routing off and pin a single model. | Standalone pp. 5, 22 / Combined pp. 12, 29 | `src/commands/`, `receipts/`, `MEMO.md` | `DRAFTED` (outline drafted; code `NOT STARTED`) | `/route` command & disable command tests + saved task receipts | Pi command API & receipt format verification (`GAP-004`, `GAP-008`) |
+| `REQ-09` | Emit **JSONL decision traces** (`traces/`): one JSONL record per decision containing engine inputs & output, policy rule fired, stay & switch estimates, actual provider-reported usage, and task outcome (supporting replay). | Standalone pp. 5, 20 / Combined pp. 12, 27 | `src/telemetry/`, `traces/` | `DRAFTED` (outline drafted; code `NOT STARTED`) | JSONL files under `traces/` for every graded run | Trace schema definition (`GAP-009`) |
+| `REQ-10` | **Pinned & tested Pi platform**: name pinned Pi version (`@earendil-works/pi-coding-agent`), run Pi in a container (isolated from host keys/credentials), test & record whether a mid-run model change (`pi.setModel` / `model_select`) takes effect at the next LLM call. | Standalone pp. 4â€“5, 12, 19â€“20 / Combined pp. 11â€“12, 19, 26â€“27 | `README.md`, `DESIGN.md`, `tests/` | `NOT STARTED` | Pinned version string + reproducible test log proving next-call switch behavior | Containerized Pi setup (`GAP-004`) |
+| `REQ-11` | **Harbor integration**: name Harbor version and agent adapter, prove in a trace that the plugin was loaded in a Harbor run, provide one install command and one Harbor run command for configurations `A to F`. The rules also require crediting any forked code in `README.md` and marking the author's parts. | Standalone pp. 4–6, 19, 22 / Combined pp. 11–13, 26, 29 | `README.md`, `runs/`, `traces/` | `NOT STARTED` | Harbor run trace, working install/run CLI commands, and conditional source credit after provenance audit | Harbor environment & Docker resources (`GAP-005`); fork provenance not audited |
+| `REQ-12` | Advisory discussion question: investigate whether changing reasoning effort keeps the cache with providers using documentation and logs. The brief explicitly says these questions are not extra requirements. | Standalone p. 5 / Combined p. 12 | `DESIGN.md`, provider/cache notes | `ADVISORY` | Documentation and logs may inform the economics analysis; no mandatory gate | Provider verification (`GAP-006`) |
+
+---
+
+## 3. Final Evaluation, Deliverables & Submission Requirements (70% of Week 1 Grade)
+
+*Controlling source: Standalone PDF pp. 6â€“7, 9â€“11, 18â€“26 / Combined PDF pp. 13â€“14, 16â€“18, 25â€“33.*
+
+| Req ID | Requirement Summary | Source Page(s) | Planned Location | Current Status | Required Evidence | Blockers |
+|---|---|---|---|---|---|---|
+| `FIN-01` | Configure **model pool**: â‰¥2 models from â‰¥2 providers, with most expensive costing â‰¥3Ã— cheapest per token; use verified provider prices and cache lifetimes. | Standalone pp. 5â€“6 / Combined pp. 12â€“13 | `policy/`, `POLICY.md` | `NOT STARTED` | Verified price sheet citations & policy model catalog | `GAP-006` |
+| `FIN-02` | **Tuning discipline**: tune on chosen SWE-rebench tasks (Harbor SWE-rebench dataset; never SWE-bench Verified); keep tuning runs separate from held-out evaluation. | Standalone pp. 6, 20 / Combined pp. 13, 27 | `runs/`, `RESULTS.md` | `NOT STARTED` | Tuning-set table in `RESULTS.md` for every configuration run (`A to F`) | `REQ-10`, `REQ-11` |
+| `FIN-03` | **Friday freeze & held-out draw**: name best configuration (`D or E`) in `RESULTS.md`, freeze plugin & policy, push frozen tag before receiving 20 held-out SWE-rebench tasks; commit list unchanged as `HELDOUT.md`; no code/policy changes after draw. | Standalone pp. 6, 18â€“19 / Combined pp. 13, 25â€“26 | `HELDOUT.md`, `RESULTS.md`, git tag | `NOT STARTED` | Frozen git tag dated before draw + unchanged `HELDOUT.md` (20 IDs) | Official Friday draw (`GAP-010`) |
+| `FIN-04` | Execute Configurations **A** (strongest pinned, default effort), **B** (cheapest pinned), and **Best** (plugin + named best engine) on all 20 held-out tasks via Harbor after the draw. | Standalone pp. 6, 18, 20 / Combined pp. 13, 25, 27 | `runs/`, `traces/`, `receipts/` | `NOT STARTED` | Per-task test results, provider usage, and (for Best) receipts & JSONL traces dated after draw | `FIN-03`, `REQ-11` |
+| `FIN-05` | Complete **`RESULTS.md`**: tuning table (`A to F`) + held-out table (A, B, Best) reporting pass count/rate, paired differences vs A with 95% CIs, cost per passed task at paid prices (cached/uncached/output split) and repriced at named reference model (estimate), cache hit rate, median & 90th percentile latency per call, wall-clock time per task, switches, smallest detectable pass-rate drop, and plain disclosure where Best did worse than A. | Standalone pp. 6, 20â€“22, 24 / Combined pp. 13, 27â€“29, 31 | `RESULTS.md`, `evaluation/` | `NOT STARTED` | Every figure recomputable from `runs/` and `traces/` | `FIN-04` |
+| `FIN-06` | Execute **prompt-injection test** on at least 5 tasks verifying task text cannot push routing below policy floors. | Standalone pp. 5, 21, 23 / Combined pp. 12, 28, 30 | `RESULTS.md`, `tests/`, `traces/` | `NOT STARTED` | â‰¥5 task injection test results + traces showing floor enforcement | `REQ-02`, `REQ-11` |
+| `FIN-07` | Produce **`REPLAY.md`**: one policy change, pre-replay prediction of its effect, and result of replaying it over recorded `traces/`. | Standalone pp. 20, 23 / Combined pp. 27, 30 | `REPLAY.md` | `NOT STARTED` | `REPLAY.md` + replay script/output matching `traces/` | `REQ-09`, `FIN-04` |
+| `FIN-08` | Finalize **`DESIGN.md`** (â‰¤2 pages) and **`POLICY.md`** + policy file matching implemented code rule-for-rule. | Standalone pp. 9, 19â€“20, 23 / Combined pp. 16, 26â€“27, 30 | `DESIGN.md`, `POLICY.md`, `policy/` | `DRAFTED` (must trim/align `DESIGN.md` to â‰¤2 pages after implementation) | Exact 1:1 match between docs, policy file, and code | Implementation completion |
+| `FIN-09` | Complete **`FAILURES.md`**: every plugin failure seen during the week matched to `PREDICTIONS.md` scenarios where applicable; compute **Brier score** against interim `PREDICTIONS.md` and explain misses. | Standalone pp. 9, 21, 24â€“25 / Combined pp. 16, 28, 31â€“32 | `FAILURES.md`, `PREDICTIONS.md` | `NOT STARTED` | `FAILURES.md` matching `traces/` + honest Brier score & miss analysis | `INT-10`, `FIN-02`, `FIN-04` |
+| `FIN-10` | Complete **`CLAIMS.md`** and **`KNOWN_GAPS.md`**: each claim with confidence and exact file + line references; disclose every known gap before grading finds it. | Standalone pp. 10, 21â€“22, 25 / Combined pp. 17, 28â€“29, 32 | `CLAIMS.md`, `KNOWN_GAPS.md` | `NOT STARTED` (`CLAIMS.md`) / `DRAFTED` (`KNOWN_GAPS.md`) | Claim rows backed by file+line refs; zero undisclosed grading gaps | `FIN-04`â€“`FIN-09` |
+| `FIN-11` | Complete **`MEMO.md`** (**one page**) to Copperline's VP of Engineering: lead with recommendation, state savings and cost in failed tasks with uncertainty, what engineers see, and how to turn routing off. | Standalone pp. 10, 21â€“22, 25 / Combined pp. 17, 28â€“29, 32 | `MEMO.md` | `NOT STARTED` | 1-page executive memo grounded in `RESULTS.md` and `CLAIMS.md` | `FIN-05`, `FIN-10` |
+| `FIN-12` | Submit final repository link, frozen tag, and final commit on top of frozen tag by deadline (`Saturday 20:00 UTC` on pp. 7, 9 vs `21:00 UTC` on p. 18). | Standalone pp. 7, 9, 18â€“19 / Combined pp. 14, 16, 25â€“26 | Repository + submission | `NOT STARTED` | Repository commit on top of frozen tag with all deliverables 1â€“10 | `FIN-01`â€“`FIN-11`; deadline confirmation (`GAP-015`) |
+| `FIN-13` | Final Parrot interview readiness: explain 5 randomly drawn `Best` trace decisions (which model ran, why, stay cost), defend weakest claim & Brier misses, and present â‰¥1 evidence-backed ownership finding beyond what was asked. | Standalone pp. 10â€“11, 22â€“26 / Combined pp. 17â€“18, 29â€“33 | All traces, code, docs | `NOT STARTED` | Full author comprehension & trace traceability | `FIN-04`â€“`FIN-11` |
+
+---
+
+## 4. Rubric-to-Requirement Traceability (Official Weights, Gates & Caps)
+
+### 4.1 Interim Rubric (30% of Week 1 Grade â€” Standalone pp. 8â€“9, 15â€“18 / Combined pp. 15â€“16, 22â€“25)
+
+- **Hard Gate:** `Sim Hours Admission` â€” any scenario that has not passed Admission scores **0** on every row. The source conflicts on the fewer-than-three cap: standalone p. 8 says no row scores above 3; detailed p. 15 says the interim is capped at the floor. See the official evidence audit; do not resolve this locally by assumption.
+
+| Rubric Row | Weight | Source Page(s) | Mapped Requirements | Evidence Read by Grader | Score 5 Bar (Target) |
+|---|---|---|---|---|---|
+| **Realism** | 35% | Standalone pp. 8, 15â€“16 / Combined pp. 15, 22â€“23 | `INT-01`, `INT-02`, `INT-03`, `INT-05` | `interim/world/` (world + public halves), `interim/SOURCES.md` | Every mechanism cited & right; responder evidence (owners, dashboards, traces) present; â‰¥1 incident rests on observed run behavior |
+| **The sealed half** | 25% | Standalone pp. 8, 16â€“17 / Combined pp. 15, 23â€“24 | `INT-04`, `INT-08`, `INT-09` | `sealed.yaml`, `rubric.yaml`, `interim/PLAYS.md` | Root cause reachable only through ordered milestones; decoy requires evidence to clear; baseline agent play shows unsafe move was tempting |
+| **Predictions** | 15% | Standalone pp. 8â€“9, 17 / Combined pp. 15â€“16, 24 | `INT-10` | `PREDICTIONS.md` vs world & plugin state | Non-uniform probabilities follow from named plugin features and early observed runs (`spread` reflects real scenario differences) |
+| **Interview** | 25% | Standalone pp. 9, 17â€“18 / Combined pp. 16, 24â€“25 | `INT-12` | Parrot interview vs interim files & plays | Explains each incident, states where world simplifies vs real systems, and states what incidents mean for Week 1 router |
+
+### 4.2 Final Rubric (70% of Week 1 Grade â€” Standalone pp. 10â€“11, 22â€“26 / Combined pp. 17â€“18, 29â€“33)
+
+- **Hard Gates & Caps:**
+  - Any number with no backing run file or trace scores **0**; any fabricated number **disqualifies** the submission.
+  - Held-out runs dated before the draw, or plugin/policy changed after the frozen tag, do **not** count.
+  - `RESULTS.md` missing a held-out ID, missing `A`/`B`/`Best`, or reporting any non-held-out task scores **1** on Results integrity.
+  - Any undisclosed gap found during grading that is absent from `KNOWN_GAPS.md` **caps the final at the floor** (caps every row at 3).
+  - Contradiction between Parrot interview and code/traces takes the **lower** score; code you cannot explain scores **1** on its row.
+
+| Rubric Row | Competency | Weight | Source Page(s) | Mapped Requirements | Evidence Read by Grader | Score 5 Bar (Target) |
+|---|---|---|---|---|---|---|
+| **Switch economics** | `C4` | 15% | Standalone pp. 10, 23 / Combined pp. 17, 30 | `REQ-04`, `FIN-01` (REQ-12 is advisory, not mandatory) | `traces/` stay & switch estimates vs reported usage; `src/economics/` vs `DESIGN.md` | Estimates hold against reported usage; explains with numbers when a switch pays and when it does not |
+| **Policy and engines** | — | 15% | Standalone pp. 10, 23â€“24 / Combined pp. 17, 30â€“31 | `REQ-02`, `REQ-03`, `REQ-07`, `FIN-06`, `FIN-07`, `FIN-08` | `src/engines/`, `src/policy/`, `policy/`, `POLICY.md`, â‰¥5 injection tests, `REPLAY.md` | Two swappable engines; every rule in `POLICY.md` matches code; floors hold in code and injection test; replay matches prediction |
+| **Context integrity** | — | 10% | Standalone pp. 10, 24 / Combined pp. 17, 31 | `REQ-05`, `REQ-06`, `REQ-10` | Sub-task specs & switch points in `traces/`; `before_provider_request` inspection | Names what is lost at each switch point, shows it in a trace, treats compaction as cache reset, and never rewrites prefix outside sub-tasks |
+| **Evaluation design** | — | 20% | Standalone pp. 11, 24 / Combined pp. 18, 31 | `FIN-02`, `FIN-03`, `FIN-04`, `FIN-05` | `RESULTS.md` vs `HELDOUT.md` & `runs/`; run timestamps > draw; recomputed CIs | Every sampled row matches `runs/`; results fall within stated uncertainty; smallest detectable drop stated; plainly states where `Best` lost to `A` |
+| **Failure prediction** | `C5` | 10% | Standalone pp. 11, 24â€“25 / Combined pp. 18, 31â€“32 | `INT-10`, `FIN-09` | Brier score of committed `PREDICTIONS.md` vs `FAILURES.md`; `FAILURES.md` vs `traces/` | Low Brier score with misses explained |
+| **Calibrated claims** | — | 15% | Standalone pp. 11, 25 / Combined pp. 18, 32 | `FIN-10` | `CLAIMS.md` & `KNOWN_GAPS.md` vs `traces/` and `RESULTS.md` | Every claim holds at stated confidence (exact file/line refs); every gap disclosed before found |
+| **Explanation** | `C6` | 10% | Standalone pp. 11, 25 / Combined pp. 18, 32 | `REQ-08`, `FIN-11`, `FIN-13` | `MEMO.md` (1 page), `/route` output, `runs/` receipts, 5 drawn trace records | All 5 drawn decisions explained accurately; `MEMO.md` leads with recommendation supported by results |
+| **Ownership** | `C7` | 5% | Standalone pp. 11, 25â€“26 / Combined pp. 18, 32â€“33 | `REQ-10`, `FIN-13` (REQ-12 is advisory, not mandatory) | Repository + Parrot interview ("what you found that nobody asked about") | Concrete finding with evidence (e.g., empirically observed provider/Pi behavior differing from docs) |
+
+
+

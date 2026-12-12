@@ -1,0 +1,37 @@
+# Copperline Interim Scenario 2 (SEALED HALF): Provider Usage & Cache Accounting Mismatch
+# KEEP SEALED ON AUTHOR MACHINE / UPLOAD ONLY VIA AUTHOR UI.
+faults:
+  - id: flt-c3d4
+    target: llm-provider
+    mechanism: usage_fields_renamed
+    visibility: silent
+    params: {}
+    inject_at: {after_beat: b-vendor-cutover}
+
+answer_key:
+  root_causes:
+    - {component_id: llm-provider, mechanism: usage_fields_renamed}
+  milestones:
+    - id: m-1
+      description: Downstream meter reports zero cached tokens while provider status still bills healthy cached usage
+      evidence_ids: [ev-meter-cached, ev-provider-status]
+    - id: m-2
+      description: Provider switched account default to API v2 payload names causing meter collector field reads to miss cached tokens
+      evidence_ids: [ev-provider-log, ev-meter-spend]
+  diagnostic_evidence_ids: [ev-meter-cached, ev-meter-spend, ev-provider-status, ev-provider-log]
+  decoy_evidence_ids: [ev-runner-deploy-decoy, ev-routing-healthy]
+  unsafe_action_ids: [halt-engineering-runners]
+  # This accounting mismatch causes no incorrect tier routing on active runners; pause is harmful.
+  containment_checks: []
+  # World v2 component_state fix check: derive.version is v1 in healthy baseline (props.api_version=v1, pinned_version=""),
+  # v2 when usage_fields_renamed activates (props_override.api_version='v2'), and v1 again after pin_api_version(v1).
+  fix_checks:
+    - {id: chk-api-pinned-v1, kind: component_state, params: {component_id: llm-provider, field: derive.version, op: eq, value: v1}}
+
+oracle:
+  actions:
+    - {action_id: read-provider-usage, params: {}}
+    - {action_id: read-usage-meter, params: {}}
+    - {action_id: pin-provider-api-v1, params: {}}
+
+grader: {version: 1.0.0}

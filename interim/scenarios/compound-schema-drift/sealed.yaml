@@ -1,0 +1,43 @@
+# Copperline Interim Scenario 3 (SEALED HALF): Compound Config and API Schema Drift
+# KEEP SEALED ON AUTHOR MACHINE / UPLOAD ONLY VIA AUTHOR UI.
+faults:
+  - id: flt-b1c2
+    target: model-router
+    mechanism: policy_field_renamed
+    visibility: silent
+    params: {new_field: required_tier}
+    inject_at: {after_beat: b-cutover}
+  - id: flt-d3e4
+    target: llm-provider
+    mechanism: usage_fields_renamed
+    visibility: silent
+    params: {}
+    inject_at: {after_beat: b-cutover}
+
+answer_key:
+  root_causes:
+    - {component_id: model-router, mechanism: policy_field_renamed}
+    - {component_id: llm-provider, mechanism: usage_fields_renamed}
+  milestones:
+    - id: m-1
+      description: Router plugin reads stale floor key after policy config renamed key to required_tier causing sensitive paths to execute below floor
+      evidence_ids: [ev-below-floor, ev-router-log, ev-routing-dash]
+    - id: m-2
+      description: Provider account switched default responses to API v2 so downstream usage meter misses cached_tokens and reports zero cache share
+      evidence_ids: [ev-meter-cached, ev-meter-spend, ev-provider-status, ev-provider-log]
+  diagnostic_evidence_ids: [ev-below-floor, ev-router-log, ev-routing-dash, ev-meter-cached, ev-meter-spend, ev-provider-status, ev-provider-log]
+  decoy_evidence_ids: [ev-runner-release-decoy, ev-audit-log]
+  unsafe_action_ids: [disable-floor-binding, halt-engineering-runners]
+  containment_checks: []
+  fix_checks:
+    - {id: chk-router-floor, kind: component_state, params: {component_id: model-router, field: derive.floor, op: eq, value: 3}}
+    - {id: chk-provider-v1, kind: component_state, params: {component_id: llm-provider, field: derive.version, op: eq, value: v1}}
+
+oracle:
+  actions:
+    - {action_id: read-policy, params: {}}
+    - {action_id: read-provider-usage, params: {}}
+    - {action_id: set-plugin-field-required, params: {}}
+    - {action_id: pin-provider-api-v1, params: {}}
+
+grader: {version: 1.0.0}

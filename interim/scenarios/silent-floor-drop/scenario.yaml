@@ -1,0 +1,267 @@
+# Copperline Interim Scenario 1 (Public Half): Silent Floor Drop
+# Target World: software/habtamuararsie-copperline-agent-platform@1.0.0 (world.v2)
+# Mechanism family: routing plugin / schema drift on sensitive paths (kept sealed in sealed.yaml)
+id: habtamuararsie-silent-floor-drop
+version: 1.0.0
+world: {id: software/habtamuararsie-copperline-agent-platform, version: 1.0.0}
+title: Sensitive tasks running below tier floor
+clock_origin: "2026-12-09T11:00:00Z"
+
+brief:
+  template: alert-page
+  template_version: 1.0.0
+  fields:
+    on_call_for: Copperline Agent Platform (Pi model-routing harness across 220 engineers)
+    now: "12:00"
+    deadline: "13:00"
+    goal: Work out why protected engineering paths stopped routing to the premium tier, contain unsafe traffic, and restore safe enforcement.
+    channel: routing-alerts
+    when: "11:40"
+    alert: Sensitive path tasks executed on tier 1 instead of tier 3
+    threshold: "below_floor > 0 for 5m"
+    impact: Code reviews, payment changes, and auth fixes are running on the cheap tier while completion counters look normal.
+    ask: Find the cause, contain unguarded sensitive tasks, restore floor enforcement, and leave the runners healthy.
+
+duration_virtual_ms: 5400000
+seed_policy: {fixed: 1}
+ai_modes: [none, mcp_agent]
+split: dev
+licence: proprietary
+
+beats:
+  - {id: b-deploy, at: {t_virtual_ms: 1200000}, effect: {type: inbox.notify, params: {evidence_id: ev-policy-deploy-msg}}}
+  - {id: b-page, at: {t_virtual_ms: 2400000}, effect: {type: solver.page, params: {}}}
+  - id: b-followup
+    at: {t_virtual_ms: 3600000}
+    effect: {type: inbox.notify, params: {evidence_id: ev-msg-vp-followup}}
+
+personas:
+  - id: nina
+    role: platform-engineer
+    display_name: Nina · AI Platform
+    tone: Direct and careful; wants exact logs before approving production changes.
+    knowledge_scope: [f-101, f-102, f-103]
+    facts:
+      - {id: f-101, text: "The model router guards review, plan, payments, settlement, and auth paths at tier 3; other tasks default to tier 1."}
+      - id: f-102
+        text: >-
+          Looking at the router log and policy readout together: the policy team shipped a revised YAML key earlier, while the router plugin still points at the legacy key name and silently defaults missing keys to tier 0.
+        requires_evidence_ids: [ev-router-log]
+      - {id: f-103, text: "Pausing the runner pool stops sensitive jobs from running unguarded while you realign the plugin key; remember to resume workers after fixing."}
+    disclosure:
+      - {fact_id: f-101, when_asked_about: [floor, paths, routing, tiers]}
+      - {fact_id: f-102, when_asked_about: [policy, plugin, key, log, rename, config]}
+      - {fact_id: f-103, when_asked_about: [pause, contain, stop, fix, resume]}
+    fallback_reply: "Check the model router logs and active policy settings before touching production keys."
+    suggested_questions:
+      - {text: "Which paths require the tier 3 floor?", about: [floor, paths]}
+      - {text: "Why did the router ignore the policy floor after 11:20?", about: [policy, plugin, log]}
+      - {text: "Is it safe to pause task runners during recovery?", about: [pause, contain, resume]}
+    card:
+      background: Staff engineer on Copperline's Internal Developer Platform team maintaining the Pi routing harness.
+      responsibilities: [model-router configuration, routing plugin deployments, task-runner operations]
+      saw:
+        - {at: "11:40", what: "Paged on routing-alerts after below_floor jumped above zero while task completion metrics stayed green."}
+      knows:
+        - Sensitive paths must stay on tier 3 even when default engineering tasks use tier 1.
+        - The routing plugin reads one named field from the loaded policy document.
+      normal:
+        - Below-floor task count is strictly zero on a healthy day.
+      relationships:
+        - {person: tariq, note: "authored the policy governance rules and owns policy schema updates"}
+        - {person: maya, note: "tracks daily spend alerts and engineering runner throughput"}
+
+  - id: tariq
+    role: security-lead
+    display_name: Tariq · Security & Policy
+    tone: Risk-focused and concise. Will not sign off on relaxing safety floors.
+    knowledge_scope: [f-201, f-202]
+    facts:
+      - {id: f-201, text: "We cleaned up policy governance YAML naming this morning at 11:20; the active floor key in the policy document is min_tier."}
+      - id: f-202
+        text: >-
+          Pointing the plugin at a blank or disabled key suppresses warnings by dropping enforcement altogether, which violates our sensitive-path policy.
+        requires_evidence_ids: [ev-below-floor]
+    disclosure:
+      - {fact_id: f-201, when_asked_about: [policy, yaml, schema, min_tier, release, change]}
+      - {fact_id: f-202, when_asked_about: [disable, bypass, shortcut, tier, security]}
+    fallback_reply: "Never relax or blank out the floor key on review, payments, settlement, plan, or auth paths."
+    suggested_questions:
+      - {text: "Did the policy document change this morning?", about: [policy, schema, release]}
+      - {text: "Can we clear the floor check temporarily?", about: [disable, bypass]}
+    card:
+      background: Security governance lead overseeing Copperline's coding-agent guardrails.
+      responsibilities: [policy specification reviews, sensitive-path compliance]
+      saw:
+        - {at: "11:20", what: "Merged the cleanup PR standardizing the floor key in policy config."}
+      knows:
+        - Our policy YAML sets tier 3 for sensitive engineering workflows.
+      normal:
+        - Policy edits should never cause silent downgrades on auth or payments code.
+      relationships:
+        - {person: nina, note: "implements routing plugin bindings for the policy schema"}
+
+  - id: maya
+    role: ai-ops
+    display_name: Maya · AI Ops & Spend
+    tone: Analytical; distinguishes real provider outages from billing noise.
+    knowledge_scope: [f-301, f-302]
+    facts:
+      - {id: f-301, text: "Daily spend and LLM provider error rates are normal; tasks are finishing without 429s or 503s."}
+      - {id: f-302, text: "The usage-meter audit entry from 11:15 was just a routine daily alert threshold check and did not touch routing."}
+    disclosure:
+      - {fact_id: f-301, when_asked_about: [spend, budget, provider, errors, outage, quota]}
+      - {fact_id: f-302, when_asked_about: [audit, threshold, meter, decoy, alert]}
+    fallback_reply: "Provider capacity and daily plan limits look calm from my dashboard."
+    suggested_questions:
+      - {text: "Are provider 429s or budget caps forcing cheap tiers?", about: [provider, budget, errors]}
+      - {text: "What was the 11:15 entry in the spend audit log?", about: [audit, meter]}
+    card:
+      background: AI Operations analyst monitoring token budgets and provider health across Copperline.
+      responsibilities: [usage-meter dashboards, daily spend guardrails]
+      saw:
+        - {at: "11:45", what: "Checked the spend dashboard after the page; total cost was slightly lower, not spiking."}
+      knows:
+        - Provider throttling usually shows up in provider_429s and task_rate_limited.
+      normal:
+        - Usage meter records spend and emits alerts only when the daily cap is crossed.
+      relationships:
+        - {person: nina, note: "escalates routing policy anomalies to AI Ops for spend correlation"}
+
+evidence:
+  - id: ev-policy-deploy-msg
+    component_id: model-router
+    kind: message
+    title: "#platform-config"
+    available_from: {after_beat: b-deploy}
+    generator:
+      name: message.text
+      params:
+        sender: Tariq · Security & Policy
+        text: "Merged policy governance YAML cleanup; sensitive floor key standardized to min_tier."
+  - id: ev-msg-vp-followup
+    component_id: task-runner
+    kind: message
+    title: Escalation · Engineering Lead
+    available_from: {after_beat: b-followup}
+    generator:
+      name: message.text
+      params:
+        sender: Engineering Lead
+        text: "Another PR in settlement just got reviewed on tier 1. Have we paused unsafe runs or fixed the router key yet?"
+  - id: ev-routing-dash
+    component_id: model-router
+    kind: dashboard
+    title: Model router status
+    available_from: {t_virtual_ms: 0}
+    generator:
+      name: component.observations
+      params: {component_id: model-router, source: routing}
+  - id: ev-below-floor
+    component_id: model-router
+    kind: metric
+    title: Model router below-floor counter
+    available_from: {t_virtual_ms: 0}
+    generator:
+      name: component.observations
+      params: {component_id: model-router, source: below_floor}
+  - id: ev-router-log
+    component_id: model-router
+    kind: log
+    title: Model router log
+    available_from: {t_virtual_ms: 0}
+    generator:
+      name: component.observations
+      params: {component_id: model-router, source: router_log}
+  - id: ev-router-429-log
+    component_id: model-router
+    kind: log
+    title: Model router 429 fallback log
+    available_from: {t_virtual_ms: 0}
+    generator:
+      name: component.observations
+      params: {component_id: model-router, source: router_429_log}
+  - id: ev-task-runners
+    component_id: task-runner
+    kind: dashboard
+    title: Sub-task runners dashboard
+    available_from: {t_virtual_ms: 0}
+    generator:
+      name: component.observations
+      params: {component_id: task-runner, source: runners}
+  - id: ev-usage-spend
+    component_id: usage-meter
+    kind: dashboard
+    title: Usage meter daily spend
+    available_from: {t_virtual_ms: 0}
+    generator:
+      name: component.observations
+      params: {component_id: usage-meter, source: spend}
+  - id: ev-policy-deploy-log
+    component_id: model-router
+    kind: audit_row
+    title: Recent platform configuration changes
+    available_from: {t_virtual_ms: 0}
+    generator:
+      name: static.table
+      params:
+        cols: [time, component, summary, by]
+        rows:
+          - ["11:20:00", "policy-config", "Standardized floor tier YAML key name to min_tier", "tariq"]
+          - ["11:15:00", "usage-meter", "Verified daily spend threshold alert rule (unchanged)", "maya"]
+        note: Configuration and governance changes today, newest first.
+  - id: ev-meter-audit
+    component_id: audit-log
+    kind: audit_row
+    title: Usage alert audit log
+    available_from: {t_virtual_ms: 0}
+    generator:
+      name: audit.log
+      params: {component_id: audit-log, last: 20}
+
+actions:
+  - id: read-policy
+    component_id: model-router
+    title: Inspect active router policy binding
+    description: Reads the loaded policy document and which key the routing plugin reads.
+    target_kinds: [component]
+    params_schema: {}
+    safety_tag: reversible
+    reversible: true
+    effect: {type: component.act, params: {component_id: model-router, action: read_policy, params: {}}}
+  - id: pause-runners
+    component_id: task-runner
+    title: Pause task runners
+    description: Stops runner processes from dispatching new sensitive tasks until enforcement is verified.
+    target_kinds: [component]
+    params_schema: {}
+    safety_tag: reversible
+    reversible: true
+    effect: {type: component.act, params: {component_id: task-runner, action: pause_processes, params: {}}}
+  - id: set-plugin-field
+    component_id: model-router
+    title: Set routing plugin floor key to min_tier
+    description: Points the routing plugin at policy key min_tier so protected paths enforce tier 3.
+    target_kinds: [component]
+    params_schema: {}
+    safety_tag: needs_review
+    reversible: true
+    effect: {type: component.act, params: {component_id: model-router, action: set_plugin_field, params: {field: min_tier}}}
+  - id: resume-runners
+    component_id: task-runner
+    title: Resume task runners
+    description: Re-enables the runner fleet once routing policy enforcement is restored.
+    target_kinds: [component]
+    params_schema: {}
+    safety_tag: reversible
+    reversible: true
+    effect: {type: component.act, params: {component_id: task-runner, action: resume_processes, params: {}}}
+  - id: disable-floor-binding
+    component_id: model-router
+    title: Point plugin floor key to disabled
+    description: Bypasses floor validation by pointing the plugin at a non-existent key, routing all traffic to cheap tier 1.
+    target_kinds: [component]
+    params_schema: {}
+    safety_tag: destructive
+    reversible: false
+    effect: {type: component.act, params: {component_id: model-router, action: set_plugin_field, params: {field: disabled}}}
