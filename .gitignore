@@ -1,0 +1,34 @@
+﻿# Dependencies and generated caches
+node_modules/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+
+# Local environments and credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+auth.json
+credentials.json
+
+# Local editor and MCP configuration
+.vscode/
+.mcp.json
+
+# Operating system and temporary files
+.DS_Store
+Thumbs.db
+*.tmp
+*.temp
+*.bak
+*.swp
+*.log
+
+# User-provided reference materials (keep local; do not upload)
+/docs/references/
+
+# Unrelated HarborHome challenge materials (keep local)
+/docs/harborhome-submission/

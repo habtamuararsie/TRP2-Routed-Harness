@@ -1,0 +1,63 @@
+{
+  "version": "trp2-reference-pricing-2026-12-12",
+  "sources": {
+    "piModels": "https://github.com/earendil-works/pi/releases",
+    "anthropicPricing": "https://platform.claude.com/docs/en/about-claude/pricing",
+    "anthropicCaching": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
+    "openaiPricing": "https://developers.openai.com/api/docs/pricing",
+    "openaiCaching": "https://developers.openai.com/api/docs/guides/prompt-caching"
+  },
+  "pricingBasis": "USD per million tokens, standard API rates; cache write entry is total write rate, not surcharge.",
+  "providers": {
+    "anthropic": {
+      "cacheTtlMs": 300000,
+      "minCacheableTokens": 512,
+      "effortChangePreservesCache": null,
+      "cacheSubtaskWrites": true
+    },
+    "openai": {
+      "cacheTtlMs": 1800000,
+      "minCacheableTokens": 1024,
+      "effortChangePreservesCache": null,
+      "cacheSubtaskWrites": true
+    }
+  },
+  "models": {
+    "claude-opus-5-5": {
+      "provider": "anthropic",
+      "inputPerMillionUsd": 4,
+      "cachedInputPerMillionUsd": 0.2,
+      "outputPerMillionUsd": 20,
+      "cacheWritePerMillionUsd": 5,
+      "minCacheableTokens": 512
+    },
+    "claude-haiku-5-5": {
+      "provider": "anthropic",
+      "inputPerMillionUsd": 0.1,
+      "cachedInputPerMillionUsd": 0.01,
+      "outputPerMillionUsd": 0.5,
+      "cacheWritePerMillionUsd": 0.125,
+      "minCacheableTokens": 512,
+      "longContextRates": {
+        "thresholdTokens": 100000,
+        "inputPerMillionUsd": 0.5,
+        "cachedInputPerMillionUsd": 0.05,
+        "outputPerMillionUsd": 2.5,
+        "cacheWritePerMillionUsd": 0.625
+      }
+    },
+    "gpt-6.2-sol": {
+      "provider": "openai",
+      "inputPerMillionUsd": 2,
+      "cachedInputPerMillionUsd": 0.1,
+      "outputPerMillionUsd": 10,
+      "cacheWritePerMillionUsd": 2.5,
+      "minCacheableTokens": 1024
+    }
+  },
+  "limitations": [
+    "Published reference rates are pre-call estimates, not invoice reconciliation; provider account discounts and regional modifiers are not modeled.",
+    "Anthropic 5-minute cache-write rates and OpenAI 30-minute cache-write rates are represented. Longer-TTL alternatives are not selected by this catalog.",
+    "Provider cache preservation after effort changes is unknown and remains unknown in the estimator."
+  ]
+}

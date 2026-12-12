@@ -1,0 +1,7 @@
+{
+  "version": "trp2-runtime-config-1.0.0",
+  "policyPath": "policy/policy.json",
+  "pricingPath": "policy/pricing-catalog.json",
+  "engineKind": "deterministic",
+  "autoSelectVirtualModel": true
+}

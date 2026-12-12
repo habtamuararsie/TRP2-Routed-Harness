@@ -1,0 +1,47 @@
+{
+  "version": "trp2-policy-1.0.0",
+  "effortOrder": ["low", "medium", "high", "xhigh"],
+  "allowedModels": [
+    {
+      "id": "claude-haiku-5-5",
+      "provider": "anthropic",
+      "tierRank": 1,
+      "allowedEfforts": ["medium", "high"]
+    },
+    {
+      "id": "claude-opus-5-5",
+      "provider": "anthropic",
+      "tierRank": 3,
+      "allowedEfforts": ["low", "medium", "high", "xhigh"]
+    },
+    {
+      "id": "gpt-6.2-sol",
+      "provider": "openai",
+      "tierRank": 2,
+      "allowedEfforts": ["low", "medium", "high", "xhigh"]
+    }
+  ],
+  "fallbackModelId": "gpt-6.2-sol",
+  "costCeilingUsdPerTask": 20,
+  "latencyTargetMs": 120000,
+  "sensitivePathFloors": [
+    { "pathPrefix": "src/policy/", "minTierRank": 3, "minEffort": "high" },
+    { "pathPrefix": "src/economics/", "minTierRank": 3, "minEffort": "high" },
+    { "pathPrefix": "src/plugin/", "minTierRank": 3, "minEffort": "high" },
+    { "pathPrefix": "auth/", "minTierRank": 3, "minEffort": "high" },
+    { "pathPrefix": "payments/", "minTierRank": 3, "minEffort": "high" }
+  ],
+  "stepUpRules": {
+    "minActiveSignals": 2,
+    "repeatedEditThreshold": 3,
+    "stagnantTurnThreshold": 3,
+    "minStepUpTierRank": 3
+  },
+  "stepDownRules": {
+    "minCleanTurns": 2,
+    "minCooldownTurns": 3,
+    "blockWhenFailureSignalsPresent": true,
+    "requireEconomicPayback": true
+  },
+  "noSwitchRules": { "minSavingsUsd": 0.01 }
+}

@@ -1,0 +1,21 @@
+{
+  "version": "trp2-evaluation-configs-1.0.0",
+  "runtimeFiles": { "policy_path": "policy/policy.json", "pricing_path": "policy/pricing-catalog.json" },
+  "A": {
+    "description": "Strongest policy pool model at default effort.",
+    "selection": { "provider": "anthropic", "model": "claude-opus-5-5", "effort": "medium" },
+    "agentKwargs": { "routing_disabled": true, "auto_select_virtual_model": true }
+  },
+  "B": {
+    "description": "Lowest published reference-price model in the configured pool.",
+    "selection": { "provider": "anthropic", "model": "claude-haiku-5-5", "effort": "medium" },
+    "agentKwargs": { "routing_disabled": true, "auto_select_virtual_model": true }
+  },
+  "Best": {
+    "description": "Completed Routed Harness; model and effort selected per task by policy and independent enforcement.",
+    "engineKind": "deterministic",
+    "agentKwargs": { "engine_kind": "deterministic", "auto_select_virtual_model": true, "routing_disabled": false },
+    "policyPath": "policy/policy.json",
+    "pricingPath": "policy/pricing-catalog.json"
+  }
+}
